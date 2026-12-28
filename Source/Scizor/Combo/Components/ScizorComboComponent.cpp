@@ -8,43 +8,8 @@
 #include "Animation/AnimMontage.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "CoreGlobals.h"
-#include "GameFramework/Controller.h"
-#include "GameFramework/Pawn.h"
-#include "GameFramework/PlayerState.h"
+#include "GameFramework/Actor.h"
 #include "Scizor/Combo/Animation/AnimNotifyState_ScizorComboWindow.h"
-
-namespace
-{
-    UAbilitySystemComponent* ResolveAbilitySystemComponent(AActor* Actor)
-    {
-        if (!IsValid(Actor))
-        {
-            return nullptr;
-        }
-
-        if (auto* Asc = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Actor))
-        {
-            return Asc;
-        }
-
-        // The ASC may live on PlayerState while its avatar owns this component.
-        if (const auto* Pawn = Cast<APawn>(Actor))
-        {
-            return UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Pawn->GetPlayerState());
-        }
-
-        if (const auto* Controller = Cast<AController>(Actor))
-        {
-            if (auto* Asc = ResolveAbilitySystemComponent(Controller->GetPawn()))
-            {
-                return Asc;
-            }
-            return UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Controller->PlayerState);
-        }
-
-        return nullptr;
-    }
-}
 
 UE_DEFINE_GAMEPLAY_TAG(Tag_StateTreeEvent_BachComboInput, SCIZOR_INPUT_TAG_LITERAL);
 namespace Scizor
@@ -78,7 +43,8 @@ void UScizorComboComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void UScizorComboComponent::RefreshAnimationBindings()
 {
-    const auto* Asc = ResolveAbilitySystemComponent(GetOwner());
+    auto* Owner = GetOwner();
+    const auto* Asc = IsValid(Owner) ? UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Owner) : nullptr;
     auto* Mesh = Asc && Asc->AbilityActorInfo.IsValid()
         ? Asc->AbilityActorInfo->SkeletalMeshComponent.Get() : nullptr;
     if (Mesh != BoundMesh.Get())

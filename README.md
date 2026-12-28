@@ -11,7 +11,7 @@ Scizor provides combo-window queries and typed input events for Unreal Engine St
 5. Initialize GAS ActorInfo before starting the tree. Disable **Start Logic Automatically** when initialization occurs after BeginPlay, then call `StartLogic` on the combo component when ready.
 6. Send input through `SendComboInputEvent`. Call inherited StateTree/Brain APIs directly on the combo component.
 
-Scizor resolves ASC through Unreal's GameplayAbilities API, including Pawn/Controller PlayerState fallback, and reads the avatar mesh from initialized GAS ActorInfo. For StateTrees that also run GAS tasks, bind their inputs through a GAS provider chosen by the project. Gengar's **Ability System** global evaluator is an optional provider.
+Scizor calls `UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent` on the combo component's owner and reads the avatar mesh from initialized GAS ActorInfo. If another actor such as a PlayerState holds the ASC, expose it through `IAbilitySystemInterface` on the combo component's owner. For StateTrees that also run GAS tasks, bind their inputs through a GAS provider chosen by the project. Gengar's **Ability System** global evaluator is an optional provider.
 
 The combo evaluator provides data. Gameplay Abilities remain responsible for ability execution and their network policies. Sending a StateTree event queues a local event; it is not an RPC.
 
